@@ -1,0 +1,29 @@
+# Usage:
+#   docker compose -f compose.mcp.yml build
+#   docker compose -f compose.mcp.yml run --rm -T openfic-mcp
+#
+# The second command is started by an MCP client (over stdin/stdout), so this
+# service is intentionally not an always-on, port-published container.
+services:
+  openfic-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: openfic-mcp:0.1.0
+    environment:
+      # Existing OpenFic mapping on the Feiniu host: 10086 -> container 8000.
+      OPENFIC_BASE_URL: http://host.docker.internal:10086
+      OPENFIC_API_PREFIX: /api/v1
+
+      # Keep the unauthenticated MCP server local to its invoking client.
+      OPENFIC_MCP_TRANSPORT: stdio
+      OPENFIC_MCP_READ_ONLY: "true"
+
+      # host.docker.internal resolves to Docker's host gateway, not loopback.
+      OPENFIC_ALLOW_NON_LOOPBACK: "true"
+      OPENFIC_MCP_LOG_LEVEL: INFO
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stdin_open: true
+    tty: false
+    restart: "no"
