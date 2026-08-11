@@ -45,4 +45,3 @@ def register_resources(mcp: Any, client: Any) -> None:
     )
     async def chapter_resource(chapter_id: str) -> str:
         return _json(await client.get_chapter(non_empty(chapter_id, name="chapter_id")))
-
